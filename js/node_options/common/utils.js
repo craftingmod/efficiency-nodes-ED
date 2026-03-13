@@ -34,21 +34,31 @@ export function toggleWidget(node, widget, show = false, suffix = "") {
 
     // Store the original properties of the widget if not already stored
     if (!origProps[widget.name]) {
-        origProps[widget.name] = { origType: widget.type, origComputeSize: widget.computeSize };
+        origProps[widget.name] = {
+            origType: widget.type,
+            origComputeSize: widget.computeSize,
+            origHidden: widget.hidden,
+        };
     }
 
-    const origSize = node.size;
+    const props = origProps[widget.name];
 
-    // Set the widget type and computeSize based on the show flag
-    widget.type = show ? origProps[widget.name].origType : "tschide" + suffix;
-    widget.computeSize = show ? origProps[widget.name].origComputeSize : () => [0, -4];
+    // Force hidden widgets to report no size so Nodes 2.0 layout fully collapses them.
+    widget.type = show ? props.origType : `tschide${suffix}`;
+    widget.computeSize = show
+        ? (props.origComputeSize ?? (() => [node.size[0], LiteGraph.NODE_WIDGET_HEIGHT]))
+        : () => [0, 0];
+    widget.hidden = show ? props.origHidden : true;
+
+    if (!show) {
+        widget.last_y = 0;
+    }
 
     // Recursively handle linked widgets if they exist
-    widget.linkedWidgets?.forEach(w => toggleWidget(node, w, ":" + widget.name, show));
+    widget.linkedWidgets?.forEach((w) => toggleWidget(node, w, show, `:${widget.name}`));
 
-    // Calculate the new height for the node based on its computeSize method
-    const height = show ? Math.max(node.computeSize()[1], origSize[1]) : node.size[1];
-    node.setSize([node.size[0], height]);
+    updateNodeHeight(node);
+    node.setDirtyCanvas?.(true, true);
 }
 
 export function showMessage(short_msg, detail_msg) {

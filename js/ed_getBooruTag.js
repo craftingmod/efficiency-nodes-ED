@@ -574,7 +574,6 @@ function clearWidgets(node) {
 				const toggle_widget = findWidgetByName(node, `${fullName}_toggle`);
 				if (toggle_widget) toggle_widget.value = true;
 				widget.value = "None";
-				if (widget.constructor.name === "EdToggleComboWidget") widget.toggle = true;
 			} else {
 				widget.value = 1;
 			}

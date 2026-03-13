@@ -3,7 +3,7 @@ import { app } from "../../scripts/app.js";
 
 import { toggleWidget, findWidgetByName, updateNodeHeight, flashWidget } from "./node_options/common/utils.js";
 
-import { edComboWidget_Init, ED_COMBO_NODES } from "./ed_comboWidget.js"
+import { edComboWidget_Init, resetEdManagedCombo } from "./ed_comboWidget.js"
 import { handleGetBooruTag, getBooruTagRegionalScript_Init } from "./ed_getBooruTag.js"
 import { edAppearance_Init } from "./ed_appearance.js"
 
@@ -219,7 +219,7 @@ function handleVisibility(node, widget, node_type) {
         }
         else {
             toggleWidget(node, widget_1, false);
-            if (widget_1.constructor.name === "EdToggleComboWidget") widget_1.toggle = true;
+            resetEdManagedCombo(node, widget_1);
             initWidgetVar(widget_1);
             toggleWidget(node, widget_2, false);
             initWidgetVar(widget_2);
@@ -476,18 +476,8 @@ app.registerExtension({
     },
 
     async afterConfigureGraph() {
-        const filteredNodes = app.graph._nodes.filter(node => ED_COMBO_NODES.hasOwnProperty(node.comfyClass));
-        filteredNodes.forEach(node => {
-            node.widgets.forEach(widget => {
-                if (widget.constructor.name === "EdToggleComboWidget") {
-                    widget.setInitToggle();
-                }
-            });
-        });
-
         setTimeout(() => {
             dynamicWidgets_initialized = true;
         }, 1000);
     },
 });
-
